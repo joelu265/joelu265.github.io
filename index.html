@@ -207,5 +207,193 @@
 
     .card.active {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 12px 30px rgba(56, 189, 248, 0.12);
+    }
 
+    .card:hover { transform: translateY(-2px); }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .card h3 { font-size: 1.08rem; }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.45; flex: 1; }
+
+    .card a {
+      align-self: flex-start;
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .card a:hover { color: #fff; }
+
+    footer {
+      text-align: center;
+      padding: 22px 16px 30px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(110, 155, 255, 0.12);
+    }
+
+    footer strong { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">✦ <span>GH STORE</span></div>
+    <div class="badge" id="os-pill">Detecting device...</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">By JP Corporations</div>
+      <h1>The Next Generation of GitHub</h1>
+      <div class="dynamic-line">
+        <span id="typed"></span><span class="cursor" aria-hidden="true"></span>
+      </div>
+      <p class="subtitle">
+        A fast, dark-neon desktop store powered by GitHub Releases. Smart OS detection,
+        instant search, automatic covers, and native packaging for every major platform.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" id="primary-dl" href="https://github.com/joelu265/joestore/releases/latest">
+          Download for your device
+        </a>
+        <a class="btn-ghost" href="https://github.com/joelu265/joestore">
+          View on GitHub
+        </a>
+      </div>
+      <div class="detected-note" id="detected-note">
+        Checking your operating system and architecture...
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Downloads by platform">
+      <article class="card" id="card-appimage">
+        <div class="card-tag">Recommended for Linux</div>
+        <h3>AppImage (Portable)</h3>
+        <p>Works on Arch, CachyOS, Ubuntu, Fedora, and more. Just make it executable and run.</p>
+        <a href="https://github.com/joelu265/joestore/releases/latest/download/linux-gh-store-x86_64.AppImage">Download .AppImage →</a>
+      </article>
+
+      <article class="card" id="card-deb">
+        <div class="card-tag">Debian / Ubuntu</div>
+        <h3>DEB Package</h3>
+        <p>Native package for Debian, Ubuntu, Linux Mint, Pop!_OS, and derivatives.</p>
+        <a href="https://github.com/joelu265/joestore/releases/latest/download/linux-gh-store-0.5.0-Linux.deb">Download .deb →</a>
+      </article>
+
+      <article class="card" id="card-rpm">
+        <div class="card-tag">Fedora / openSUSE</div>
+        <h3>RPM Package</h3>
+        <p>Native package for Fedora, openSUSE, RHEL, and RPM-based distributions.</p>
+        <a href="https://github.com/joelu265/joestore/releases/latest/download/linux-gh-store-0.5.0-Linux.rpm">Download .rpm →</a>
+      </article>
+
+      <article class="card" id="card-exe">
+        <div class="card-tag">Windows 10 / 11</div>
+        <h3>Windows Executable</h3>
+        <p>Standalone 64-bit build compiled via GitHub Actions for Windows PCs.</p>
+        <a href="https://github.com/joelu265/joestore/releases/latest/download/gh_store.exe">Download .exe →</a>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <strong>GH Store</strong> — The Next Generation of GitHub · Built <strong>by JP Corporations</strong>
+  </footer>
+
+  <script>
+    const phrases = [
+      "1,000+ unique apps with instant neon covers.",
+      "Built in C++20 & Qt 6 for zero-bloat speed.",
+      "Auto-detects your OS and grabs the right build.",
+      "Open, portable, and crafted by JP Corporations."
+    ];
+    const typedEl = document.getElementById("typed");
+    let pIndex = 0, cIndex = 0, deleting = false;
+
+    function tick() {
+      const current = phrases[pIndex];
+      typedEl.textContent = deleting
+        ? current.slice(0, --cIndex)
+        : current.slice(0, ++cIndex);
+
+      let delay = deleting ? 28 : 48;
+      if (!deleting && cIndex === current.length) {
+        deleting = true;
+        delay = 1600;
+      } else if (deleting && cIndex === 0) {
+        deleting = false;
+        pIndex = (pIndex + 1) % phrases.length;
+        delay = 320;
+      }
+      setTimeout(tick, delay);
+    }
+    tick();
+
+    const ua = navigator.userAgent.toLowerCase();
+    const platform = (navigator.platform || "").toLowerCase();
+    const pill = document.getElementById("os-pill");
+    const btn = document.getElementById("primary-dl");
+    const note = document.getElementById("detected-note");
+
+    const base = "https://github.com/joelu265/joestore/releases/latest/download/";
+    let target = {
+      label: "Linux (Portable)",
+      btnText: "Download .AppImage",
+      url: base + "linux-gh-store-x86_64.AppImage",
+      cardId: "card-appimage",
+      detail: "Portable Linux x86_64 build recommended."
+    };
+
+    if (ua.includes("win") || platform.includes("win")) {
+      target = {
+        label: "Windows x64",
+        btnText: "Download for Windows (.exe)",
+        url: base + "gh_store.exe",
+        cardId: "card-exe",
+        detail: "Detected Windows. You can also choose another format below."
+      };
+    } else if (ua.includes("ubuntu") || ua.includes("debian")) {
+      target = {
+        label: "Debian / Ubuntu",
+        btnText: "Download for Debian/Ubuntu (.deb)",
+        url: base + "linux-gh-store-0.5.0-Linux.deb",
+        cardId: "card-deb",
+        detail: "Detected Debian/Ubuntu family. Native .deb package selected."
+      };
+    } else if (ua.includes("fedora") || ua.includes("redhat") || ua.includes("suse")) {
+      target = {
+        label: "Fedora / RPM",
+        btnText: "Download for Fedora/RPM (.rpm)",
+        url: base + "linux-gh-store-0.5.0-Linux.rpm",
+        cardId: "card-rpm",
+        detail: "Detected RPM-based Linux. Native .rpm package selected."
+      };
+    } else if (ua.includes("linux")) {
+      target = {
+        label: "Linux (x86_64)",
+        btnText: "Download for Linux (.AppImage)",
+        url: base + "linux-gh-store-x86_64.AppImage",
+        cardId: "card-appimage",
+        detail: "Detected Linux. Portable AppImage works on Arch, CachyOS, and most distros."
+      };
+    }
+
+    pill.textContent = target.label;
+    btn.textContent = target.btnText;
+    btn.href = target.url;
+    note.textContent = target.detail;
+    const activeCard = document.getElementById(target.cardId);
+    if (activeCard) activeCard.classList.add("active");
+  </script>
+</body>
+</html>
